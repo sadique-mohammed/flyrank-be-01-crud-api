@@ -1,39 +1,30 @@
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const { openapi } = require('./openapi');
+const db = require('./db');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-const tasks = [
-  { id: 1, title: 'Set up project', done: true },
-  { id: 2, title: 'Build CRUD endpoints', done: false },
-  { id: 3, title: 'Add Swagger docs', done: false }
-];
-
 app.use(express.json());
-
-function nextId() {
-  return tasks.length ? Math.max(...tasks.map((task) => task.id)) + 1 : 1;
-}
 
 function parseTaskId(value) {
   const id = Number.parseInt(value, 10);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function findTaskIndex(id) {
-  return tasks.findIndex((task) => task.id === id);
-}
-
 function sendError(res, statusCode, message) {
   return res.status(statusCode).json({ error: message });
+}
+
+function rowToTask(row) {
+  return { id: row.id, title: row.title, done: row.done === 1 };
 }
 
 app.get('/', (req, res) => {
   res.json({
     name: 'Task API',
-    version: '1.0',
+    version: '2.0',
     endpoints: ['/tasks']
   });
 });
@@ -43,7 +34,8 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/tasks', (req, res) => {
-  res.json(tasks);
+  const rows = db.prepare('SELECT * FROM tasks').all();
+  res.json(rows.map(rowToTask));
 });
 
 app.get('/tasks/:id', (req, res) => {
@@ -52,12 +44,12 @@ app.get('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'Task id must be a positive integer');
   }
 
-  const task = tasks.find((entry) => entry.id === id);
-  if (!task) {
+  const row = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+  if (!row) {
     return sendError(res, 404, `Task ${id} not found`);
   }
 
-  res.json(task);
+  res.json(rowToTask(row));
 });
 
 app.post('/tasks', (req, res) => {
@@ -66,14 +58,9 @@ app.post('/tasks', (req, res) => {
     return sendError(res, 400, 'title is required and must be a non-empty string');
   }
 
-  const task = {
-    id: nextId(),
-    title: title.trim(),
-    done: false
-  };
-
-  tasks.push(task);
-  res.status(201).json(task);
+  const result = db.prepare('INSERT INTO tasks (title, done) VALUES (?, 0)').run(title.trim());
+  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(result.lastInsertRowid);
+  res.status(201).json(rowToTask(task));
 });
 
 app.put('/tasks/:id', (req, res) => {
@@ -82,8 +69,8 @@ app.put('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'Task id must be a positive integer');
   }
 
-  const index = findTaskIndex(id);
-  if (index === -1) {
+  const existing = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+  if (!existing) {
     return sendError(res, 404, `Task ${id} not found`);
   }
 
@@ -103,14 +90,12 @@ app.put('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'done must be a boolean');
   }
 
-  const updatedTask = {
-    ...tasks[index],
-    ...(hasTitle ? { title: body.title.trim() } : {}),
-    ...(hasDone ? { done: body.done } : {})
-  };
+  const newTitle = hasTitle ? body.title.trim() : existing.title;
+  const newDone = hasDone ? (body.done ? 1 : 0) : existing.done;
 
-  tasks[index] = updatedTask;
-  res.json(updatedTask);
+  db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?').run(newTitle, newDone, id);
+  const updated = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+  res.json(rowToTask(updated));
 });
 
 app.delete('/tasks/:id', (req, res) => {
@@ -119,12 +104,12 @@ app.delete('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'Task id must be a positive integer');
   }
 
-  const index = findTaskIndex(id);
-  if (index === -1) {
+  const existing = db.prepare('SELECT id FROM tasks WHERE id = ?').get(id);
+  if (!existing) {
     return sendError(res, 404, `Task ${id} not found`);
   }
 
-  tasks.splice(index, 1);
+  db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
   res.status(204).send();
 });
 
