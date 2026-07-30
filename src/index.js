@@ -1,4 +1,6 @@
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
+const { openapi } = require('./openapi');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -125,6 +127,12 @@ app.delete('/tasks/:id', (req, res) => {
   tasks.splice(index, 1);
   res.status(204).send();
 });
+
+app.get('/openapi.json', (req, res) => {
+  res.json(openapi);
+});
+
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, { explorer: true }));
 
 app.use((req, res) => {
   sendError(res, 404, 'Route not found');
