@@ -9,6 +9,12 @@ const tasks = [
   { id: 3, title: 'Add Swagger docs', done: false }
 ];
 
+app.use(express.json());
+
+function nextId() {
+  return tasks.length ? Math.max(...tasks.map((task) => task.id)) + 1 : 1;
+}
+
 function parseTaskId(value) {
   const id = Number.parseInt(value, 10);
   return Number.isInteger(id) && id > 0 ? id : null;
@@ -46,6 +52,22 @@ app.get('/tasks/:id', (req, res) => {
   }
 
   res.json(task);
+});
+
+app.post('/tasks', (req, res) => {
+  const title = req.body?.title;
+  if (typeof title !== 'string' || !title.trim()) {
+    return sendError(res, 400, 'title is required and must be a non-empty string');
+  }
+
+  const task = {
+    id: nextId(),
+    title: title.trim(),
+    done: false
+  };
+
+  tasks.push(task);
+  res.status(201).json(task);
 });
 
 app.listen(port, () => {
