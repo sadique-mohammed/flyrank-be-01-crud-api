@@ -20,6 +20,10 @@ function parseTaskId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+function findTaskIndex(id) {
+  return tasks.findIndex((task) => task.id === id);
+}
+
 function sendError(res, statusCode, message) {
   return res.status(statusCode).json({ error: message });
 }
@@ -68,6 +72,62 @@ app.post('/tasks', (req, res) => {
 
   tasks.push(task);
   res.status(201).json(task);
+});
+
+app.put('/tasks/:id', (req, res) => {
+  const id = parseTaskId(req.params.id);
+  if (id === null) {
+    return sendError(res, 400, 'Task id must be a positive integer');
+  }
+
+  const index = findTaskIndex(id);
+  if (index === -1) {
+    return sendError(res, 404, `Task ${id} not found`);
+  }
+
+  const body = req.body ?? {};
+  const hasTitle = Object.prototype.hasOwnProperty.call(body, 'title');
+  const hasDone = Object.prototype.hasOwnProperty.call(body, 'done');
+
+  if (!hasTitle && !hasDone) {
+    return sendError(res, 400, 'Provide title and/or done in the request body');
+  }
+
+  if (hasTitle && (typeof body.title !== 'string' || !body.title.trim())) {
+    return sendError(res, 400, 'title must be a non-empty string');
+  }
+
+  if (hasDone && typeof body.done !== 'boolean') {
+    return sendError(res, 400, 'done must be a boolean');
+  }
+
+  const updatedTask = {
+    ...tasks[index],
+    ...(hasTitle ? { title: body.title.trim() } : {}),
+    ...(hasDone ? { done: body.done } : {})
+  };
+
+  tasks[index] = updatedTask;
+  res.json(updatedTask);
+});
+
+app.delete('/tasks/:id', (req, res) => {
+  const id = parseTaskId(req.params.id);
+  if (id === null) {
+    return sendError(res, 400, 'Task id must be a positive integer');
+  }
+
+  const index = findTaskIndex(id);
+  if (index === -1) {
+    return sendError(res, 404, `Task ${id} not found`);
+  }
+
+  tasks.splice(index, 1);
+  res.status(204).send();
+});
+
+app.use((req, res) => {
+  sendError(res, 404, 'Route not found');
 });
 
 app.listen(port, () => {
