@@ -1,3 +1,4 @@
 node_modules/
 .env
 screenshot.js
+tasks.db
