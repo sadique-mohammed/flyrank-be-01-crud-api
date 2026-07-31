@@ -21,14 +21,14 @@ Server runs at `http://localhost:3000`.
 
 ## Endpoints
 
-| Method | Path | Auth Required | Description |
-|---|---|---|---|
-| POST | `/auth/signup` | No | Create a new user account |
-| POST | `/auth/login` | No | Authenticate & return a JWT |
-| POST | `/auth/logout` | Yes | End the user's session |
-| GET | `/protected/profile` | Yes | Read private profile data |
-| GET | `/protected/dashboard`| Yes | Read private dashboard data |
-| GET | `/public/info` | No | Read public, open data |
+| Method | Path                   | Auth Required | Description                 |
+| ------ | ---------------------- | ------------- | --------------------------- |
+| POST   | `/auth/signup`         | No            | Create a new user account   |
+| POST   | `/auth/login`          | No            | Authenticate & return a JWT |
+| POST   | `/auth/logout`         | Yes           | End the user's session      |
+| GET    | `/protected/profile`   | Yes           | Read private profile data   |
+| GET    | `/protected/dashboard` | Yes           | Read private dashboard data |
+| GET    | `/public/info`         | No            | Read public, open data      |
 
 ## Example Request
 
@@ -39,6 +39,7 @@ curl -i -X POST http://localhost:3000/auth/signup \
 ```
 
 Expected response:
+
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json; charset=utf-8
@@ -56,6 +57,4 @@ Content-Type: application/json; charset=utf-8
 
 Swagger UI is available at `/docs`. It includes a bearer authentication scheme. Click the "Authorize" padlock on protected routes to paste your JWT access token.
 
-*(Screenshot of Swagger UI)*
-
-![Swagger UI — Bearer Auth](./auth-screenshot.png)
+![Swagger UI — Bearer Auth](./auth-swagger-screenshot.png)
