@@ -1,5 +1,7 @@
 require('dotenv').config();
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
+const openapiSpec = require('./openapi');
 const supabase = require('./supabase');
 const { requireAuth } = require('./middleware');
 
@@ -7,6 +9,12 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
+
+app.get('/openapi.json', (req, res) => {
+  res.json(openapiSpec);
+});
+
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
 app.get('/', (req, res) => {
   res.json({
