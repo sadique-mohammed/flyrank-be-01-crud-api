@@ -1,10 +1,6 @@
-# Assignment 1 — BE-01: Build your first CRUD API
+# FlyRank BE-01: Build your first CRUD API
 
-A small **in-memory** CRUD API for a to-do list, built with Express.
-
-> Data lives in a plain JavaScript array — restarting the server resets everything.
-
----
+A small in-memory CRUD API for a to-do list, built for the FlyRank Backend AI Engineering track.
 
 ## Run
 
@@ -14,8 +10,6 @@ npm start
 ```
 
 Server runs at `http://localhost:3000`.
-
----
 
 ## Endpoints
 
@@ -31,13 +25,9 @@ Server runs at `http://localhost:3000`.
 | GET    | /openapi.json | OpenAPI spec   |
 | GET    | /docs         | Swagger UI     |
 
----
-
-## Swagger UI Screenshot
+### Swagger UI Screenshot
 
 ![Swagger UI](./screenshot.png)
-
----
 
 ## Example request
 
@@ -56,25 +46,8 @@ Content-Type: application/json; charset=utf-8
 {"id":4,"title":"Buy milk","done":false}
 ```
 
----
-
-## Folder Structure
-
-```
-A1-Build-your-first-CRUD-API/
-├── src/
-│   ├── index.js      # Express server with in-memory task store
-│   └── openapi.js    # OpenAPI 3.0 spec
-├── package.json
-├── .gitignore
-├── screenshot.png     # Swagger UI screenshot
-└── readme.md          # ← you are here
-```
-
----
-
 ## Notes
 
-- Data is stored **in memory only** — no database.
-- Restarting the server resets the task list to the 3 seed tasks.
+- Data is stored in memory only.
+- Restarting the server resets the task list.
 - Swagger UI is available at `/docs`.

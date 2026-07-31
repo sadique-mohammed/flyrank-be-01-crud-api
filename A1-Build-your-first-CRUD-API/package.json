@@ -1,7 +1,7 @@
 {
   "name": "flyrank-be-01-crud-api",
   "version": "1.0.0",
-  "description": "FlyRank BE-01 — In-memory CRUD API",
+  "description": "FlyRank BE-01 CRUD API submission",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

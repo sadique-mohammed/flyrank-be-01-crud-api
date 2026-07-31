@@ -1,7 +1,7 @@
 {
-  "name": "flyrank-be-02-crud-with-database",
-  "version": "2.0.0",
-  "description": "FlyRank BE-02 — CRUD API backed by SQLite",
+  "name": "flyrank-be-01-crud-api",
+  "version": "1.0.0",
+  "description": "FlyRank BE-01 CRUD API submission",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
@@ -11,14 +11,12 @@
     "express",
     "crud",
     "flyrank",
-    "swagger",
-    "sqlite"
+    "swagger"
   ],
   "author": "",
   "license": "MIT",
   "dependencies": {
     "better-sqlite3": "^11.10.0",
-    "express": "^4.21.2",
-    "swagger-ui-express": "^5.0.1"
+    "express": "^4.21.2"
   }
 }

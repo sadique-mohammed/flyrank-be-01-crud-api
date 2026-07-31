@@ -2,45 +2,16 @@
 
 A to-do list API built across two assignments for the FlyRank Backend AI Engineering track.
 
-Each assignment lives in its own self-contained folder with its own `package.json`, source code, and README.
+Each assignment lives in its own self-contained folder with its own source code, `package.json`, and README.
 
 ---
 
 ## Assignments
 
-| #  | Folder                                                         | Description                                  |
-| -- | -------------------------------------------------------------- | -------------------------------------------- |
-| A1 | [`A1-Build-your-first-CRUD-API/`](./A1-Build-your-first-CRUD-API)       | In-memory CRUD API (no database)             |
-| A2 | [`A2-Connecting-to-the-database/`](./A2-Connecting-to-the-database)     | Same API, now backed by SQLite for persistence |
-
----
-
-## Folder Structure
-
-```
-flyrank-bankend-track/
-├── A1-Build-your-first-CRUD-API/    # Assignment 1 — in-memory
-│   ├── src/
-│   │   ├── index.js
-│   │   └── openapi.js
-│   ├── package.json
-│   ├── .gitignore
-│   ├── screenshot.png
-│   └── readme.md
-│
-├── A2-Connecting-to-the-database/   # Assignment 2 — SQLite
-│   ├── src/
-│   │   ├── index.js
-│   │   ├── db.js
-│   │   └── openapi.js
-│   ├── package.json
-│   ├── .gitignore
-│   ├── screenshot.png
-│   ├── db-screenshot.png
-│   └── readme.md
-│
-└── readme.md                        # ← you are here
-```
+| #  | Folder | Description |
+| -- | ------ | ----------- |
+| A1 | [`A1-Build-your-first-CRUD-API/`](./A1-Build-your-first-CRUD-API) | In-memory CRUD API (no database) |
+| A2 | [`A2-Connecting-to-the-database/`](./A2-Connecting-to-the-database) | Same API, now backed by SQLite for persistence |
 
 ---
 

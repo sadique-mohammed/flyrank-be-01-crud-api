@@ -5,27 +5,31 @@ const { openapi } = require('./openapi');
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(express.json());
-
-// ── In-memory task store ──────────────────────────────────────────────
-let nextId = 4;
 const tasks = [
   { id: 1, title: 'Set up project', done: true },
   { id: 2, title: 'Build CRUD endpoints', done: false },
   { id: 3, title: 'Add Swagger docs', done: false }
 ];
 
-// ── Helpers ───────────────────────────────────────────────────────────
+app.use(express.json());
+
+function nextId() {
+  return tasks.length ? Math.max(...tasks.map((task) => task.id)) + 1 : 1;
+}
+
 function parseTaskId(value) {
   const id = Number.parseInt(value, 10);
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function findTaskIndex(id) {
+  return tasks.findIndex((task) => task.id === id);
 }
 
 function sendError(res, statusCode, message) {
   return res.status(statusCode).json({ error: message });
 }
 
-// ── Routes ────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.json({
     name: 'Task API',
@@ -48,7 +52,7 @@ app.get('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'Task id must be a positive integer');
   }
 
-  const task = tasks.find((t) => t.id === id);
+  const task = tasks.find((entry) => entry.id === id);
   if (!task) {
     return sendError(res, 404, `Task ${id} not found`);
   }
@@ -62,7 +66,12 @@ app.post('/tasks', (req, res) => {
     return sendError(res, 400, 'title is required and must be a non-empty string');
   }
 
-  const task = { id: nextId++, title: title.trim(), done: false };
+  const task = {
+    id: nextId(),
+    title: title.trim(),
+    done: false
+  };
+
   tasks.push(task);
   res.status(201).json(task);
 });
@@ -73,8 +82,8 @@ app.put('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'Task id must be a positive integer');
   }
 
-  const task = tasks.find((t) => t.id === id);
-  if (!task) {
+  const index = findTaskIndex(id);
+  if (index === -1) {
     return sendError(res, 404, `Task ${id} not found`);
   }
 
@@ -94,10 +103,14 @@ app.put('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'done must be a boolean');
   }
 
-  if (hasTitle) task.title = body.title.trim();
-  if (hasDone) task.done = body.done;
+  const updatedTask = {
+    ...tasks[index],
+    ...(hasTitle ? { title: body.title.trim() } : {}),
+    ...(hasDone ? { done: body.done } : {})
+  };
 
-  res.json(task);
+  tasks[index] = updatedTask;
+  res.json(updatedTask);
 });
 
 app.delete('/tasks/:id', (req, res) => {
@@ -106,7 +119,7 @@ app.delete('/tasks/:id', (req, res) => {
     return sendError(res, 400, 'Task id must be a positive integer');
   }
 
-  const index = tasks.findIndex((t) => t.id === id);
+  const index = findTaskIndex(id);
   if (index === -1) {
     return sendError(res, 404, `Task ${id} not found`);
   }
