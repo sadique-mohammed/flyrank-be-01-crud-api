@@ -12,6 +12,7 @@ Each assignment lives in its own self-contained folder with its own source code,
 | -- | ------ | ----------- |
 | A1 | [`A1-Build-your-first-CRUD-API/`](./A1-Build-your-first-CRUD-API) | In-memory CRUD API (no database) |
 | A2 | [`A2-Connecting-to-the-database/`](./A2-Connecting-to-the-database) | Same API, now backed by SQLite for persistence |
+| A4 | [`A4-Auth-Login-and-protect/`](./A4-Auth-Login-and-protect) | Auth - Login & Protect |
 
 ---
 
